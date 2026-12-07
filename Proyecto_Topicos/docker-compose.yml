@@ -39,6 +39,8 @@ services:
       - ./backend:/app
       # Dataset de intenciones y conjuntos OOD
       - ./database:/database
+      # Excel del inventario que importa el agente al arrancar (segundo parcial)
+      - ./docs:/docs:ro
     depends_on:
       db:
         condition: service_healthy

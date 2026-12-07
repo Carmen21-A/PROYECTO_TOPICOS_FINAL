@@ -11,3 +11,7 @@ notebooks
 tests
 Dockerfile
 .dockerignore
+
+# Secretos y registros locales: nunca dentro de la imagen
+.env
+logs
