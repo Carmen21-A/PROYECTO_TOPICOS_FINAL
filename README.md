@@ -28,6 +28,8 @@ Autora: **Carmen21-A**. Todo el código del agente se agregó después del tag `
 | `7de47d5` | 07/12/2026 | API `/agente/*` y 14 pruebas automáticas del agente |
 | `57ddb33` | 07/12/2026 | Docker: carga de datos al iniciar y exclusión de `.env` |
 | `eddd053` | 07/12/2026 | Frontend: pestaña del agente y panel «¿Cómo decidió el agente?» |
+| `f24e21f` | 07/12/2026 | README: versión base, historial de autoría, instalación, configuración y ejecución |
+| *(siguiente)* | — | Informe técnico, diagramas y evidencias de las pruebas |
 
 Para verlo en el repositorio:
 
@@ -189,7 +191,7 @@ Si el modelo principal agota su cuota, el agente pasa solo a los modelos de resp
 
 ## Informe y evidencias
 
-- [`informe/TOPICOSPROYECTOFINAL_7.docx`](informe/TOPICOSPROYECTOFINAL_7.docx): informe técnico con el caso de uso,
+- [`informe/TOPICOSPROYECTOFINAL_8.docx`](informe/TOPICOSPROYECTOFINAL_8.docx): informe técnico con el caso de uso,
   la arquitectura, el diagrama del flujo, la justificación de los patrones, la matriz de pruebas, el historial de
   autoría y la declaración de uso de asistentes de IA.
 - [`informe/diagramas/`](informe/diagramas/): diagrama del flujo y de la arquitectura.
