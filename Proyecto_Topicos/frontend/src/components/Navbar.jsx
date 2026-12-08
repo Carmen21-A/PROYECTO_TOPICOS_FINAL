@@ -49,6 +49,13 @@ export default function Navbar({
           >
             [Inventario & Métricas]
           </button>
+          <button
+            type="button"
+            className={`nav-item ${activeTab === 'agente' ? 'active' : ''}`}
+            onClick={() => onSelectTab && onSelectTab('agente')}
+          >
+            [Asistente de compra · Agente IA]
+          </button>
         </div>
 
         <div className="user-profile">

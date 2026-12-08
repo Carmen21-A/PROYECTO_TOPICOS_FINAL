@@ -5,12 +5,21 @@ import ChatAssistant from './components/ChatAssistant.jsx'
 import NlpPipelineDrawer from './components/NlpPipelineDrawer.jsx'
 import AdminMetricsModal from './components/AdminMetricsModal.jsx'
 import InventarioMetricas from './components/InventarioMetricas.jsx'
+import AgenteCompra from './components/AgenteCompra.jsx'
 import { procesarConsultaNLP } from './utils/nlpSimulator.js'
 import { enviarMensajeChat, verificarSaludApi } from './api/client.js'
+import AgentDecisionDrawer from './components/AgentDecisionDrawer.jsx'
+import { enviarMensajeAgente } from './api/agente.js'
+
+// Consultas de administración: las sigue respondiendo el asistente del primer parcial (POST /chat)
+const INTENCIONES_ADMIN = ['reporte_ventas', 'productos_mas_vendidos', 'stock_bajo', 'ventas_por_categoria']
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState('coleccion')
-  const [isDrawerOpen, setIsDrawerOpen] = useState(true)
+  // Panel lateral abierto: 'nlp' (cómo se procesa el texto), 'agente' (cómo decidió el agente) o null
+  const [openDrawer, setOpenDrawer] = useState('nlp')
+  const [agenteSesion, setAgenteSesion] = useState(null)
+  const [ultimoAgente, setUltimoAgente] = useState(null)
   const [showMetricsModal, setShowMetricsModal] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [isApiOnline, setIsApiOnline] = useState(false)
@@ -38,7 +47,11 @@ export default function App() {
   }, [])
 
   function toggleDrawer() {
-    setIsDrawerOpen(prev => !prev)
+    setOpenDrawer(prev => (prev === 'nlp' ? null : 'nlp'))
+  }
+
+  function toggleAgenteDrawer() {
+    setOpenDrawer(prev => (prev === 'agente' ? null : 'agente'))
   }
 
   function handleSelectTab(tab) {
@@ -67,9 +80,29 @@ export default function App() {
         else if (cat.includes('vestido') || cat.includes('seda')) setHighlightedProductId(6)
       }
 
+      // ¿Consulta de administración? Responde el asistente del primer parcial, como antes
+      const clasificacion = result.pasos?.clasificacion || {}
+      const esAdmin = result.fromApi && clasificacion.intencion !== 'no_entendido' &&
+        INTENCIONES_ADMIN.includes(clasificacion.intencionDetectada)
+
+      let respuesta = result.respuesta
+      if (esAdmin) {
+        setUltimoAgente({ admin: true, intencion: clasificacion.intencionDetectada, probabilidad: clasificacion.probabilidad })
+      } else {
+        // Consulta de compra: la atiende el agente de IA (router + especialistas + Tool use)
+        const agente = await enviarMensajeAgente(texto, agenteSesion)
+        if (agente.ok) {
+          setAgenteSesion(agente.sesion_id)
+          setUltimoAgente(agente)
+          respuesta = agente.respuesta
+        } else {
+          respuesta = agente.error
+        }
+      }
+
       // Agregar respuesta en el componente de chat
       if (assistantRef.current) {
-        assistantRef.current.addAssistantReply(result.respuesta)
+        assistantRef.current.addAssistantReply(respuesta)
       }
     } catch (err) {
       console.error('Error al procesar mensaje:', err)
@@ -103,9 +136,15 @@ export default function App() {
         <InventarioMetricas onVolver={() => handleSelectTab('coleccion')} />
       )}
 
+      {/* Apartado "Asistente de compra · Agente IA" (segundo parcial).
+          Se oculta sin desmontarse para conservar la conversación al cambiar de pestaña. */}
+      <div hidden={currentTab !== 'agente'}>
+        <AgenteCompra onVolver={() => handleSelectTab('coleccion')} />
+      </div>
+
       {/* Main Workspace Layout: LEFT (Catalog), CENTER (Assistant), RIGHT (NLP Pipeline) */}
       {/* Se oculta con "hidden" (no se desmonta) para conservar la conversación del chat */}
-      <main className={`main-layout ${isDrawerOpen ? 'drawer-expanded' : ''}`} hidden={currentTab === 'metricas'}>
+      <main className={`main-layout dos-paneles ${openDrawer ? 'drawer-expanded' : ''}`} hidden={currentTab !== 'coleccion'}>
         {/* LEFT SECTION: Luxury Catalog Grid */}
         <section className="left-section">
           <CatalogGrid 
@@ -125,12 +164,23 @@ export default function App() {
           />
         </section>
 
-        {/* RIGHT SECTION: NLP Pipeline Glassmorphism Panel (con botón de recorrer "<") */}
-        <NlpPipelineDrawer 
-          isOpen={isDrawerOpen}
-          currentAnalysis={currentAnalysis}
-          onToggle={toggleDrawer}
-        />
+        {/* RIGHT SECTION: los dos paneles laterales apilados en una misma columna,
+            cada uno con su botón "<" que expande su propio panel */}
+        <div className="paneles-laterales">
+          {/* Cómo se procesa el texto (primer parcial) */}
+          <NlpPipelineDrawer
+            isOpen={openDrawer === 'nlp'}
+            currentAnalysis={currentAnalysis}
+            onToggle={toggleDrawer}
+          />
+
+          {/* Cómo decidió el agente (segundo parcial) */}
+          <AgentDecisionDrawer
+            isOpen={openDrawer === 'agente'}
+            ultimo={ultimoAgente}
+            onToggle={toggleAgenteDrawer}
+          />
+        </div>
       </main>
 
       {/* Metrics Modal (Datos reales de artifacts/metricas.json) */}

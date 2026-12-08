@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import AssistantOrb from './AssistantOrb.jsx'
 import { PROMPT_PRESETS } from '../data/mockData.js'
+import { TextoFormateado } from './AgenteCompra.jsx'
 
 const ChatAssistant = forwardRef(function ChatAssistant({
   latestAnalysis = null,
@@ -13,17 +14,12 @@ const ChatAssistant = forwardRef(function ChatAssistant({
   const [isSpeaking, setIsSpeaking] = useState(false)
   const messagesContainerRef = useRef(null)
 
-  // Historial inicial con la conversación exacta de la Imagen 2 & 3
+  // Saludo inicial del agente de compra (segundo parcial)
   const [messages, setMessages] = useState([
     {
-      sender: 'user',
-      text: '¿Qué jeans tienen en talla 32 disponibles para envío hoy?',
-      time: '16:29'
-    },
-    {
       sender: 'assistant',
-      text: 'Tenemos el Denim Slim Raw en talla 32 listo para despacho inmediato con QR.',
-      time: '16:29'
+      text: 'Hola, soy el asistente de compra de AURA_BOUTIQUE. Puedo buscar prendas con su precio, talla y stock, recomendarte qué comprar o informarte sobre la tienda. ¿Qué estás buscando?',
+      time: ''
     }
   ])
 
@@ -159,7 +155,7 @@ const ChatAssistant = forwardRef(function ChatAssistant({
     }
 
     window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
+    const utterance = new SpeechSynthesisUtterance(text.replaceAll('**', ''))
     utterance.lang = 'es-ES'
     utterance.rate = 1.0
     utterance.pitch = 1.05
@@ -176,8 +172,8 @@ const ChatAssistant = forwardRef(function ChatAssistant({
       {/* Center Section Header */}
       <div className="assistant-header">
         <div className="center-tag">CENTER SECTION</div>
-        <h2 className="assistant-title">Floating luxury VIP Voice &amp; Chat Assistant</h2>
-        <p className="assistant-subtitle">Inteligencia Artificial Conversacional con Pipeline NLP Transparente (React 18)</p>
+        <h2 className="assistant-title">Asistente de compra · Agente IA</h2>
+        <p className="assistant-subtitle">Gemini + el clasificador del primer parcial · Patrones: Router y especialistas, Tool use</p>
       </div>
 
       {/* Floating Iridescent Glowing Orb */}
@@ -238,7 +234,8 @@ const ChatAssistant = forwardRef(function ChatAssistant({
                       {isSpeaking ? '🔊' : '🔈'}
                     </button>
                   </div>
-                  <p className="bubble-text">{msg.text}</p>
+                  {/* Las respuestas del agente traen listas y **negritas** */}
+                  <div className="bubble-text"><TextoFormateado texto={msg.text || ''} /></div>
                   <span className="bubble-time">{msg.time}</span>
                 </div>
               </div>
