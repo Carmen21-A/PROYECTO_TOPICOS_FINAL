@@ -29,7 +29,7 @@ Autora: **Carmen21-A**. Todo el código del agente se agregó después del tag `
 | `57ddb33` | 07/12/2026 | Docker: carga de datos al iniciar y exclusión de `.env` |
 | `eddd053` | 07/12/2026 | Frontend: pestaña del agente y panel «¿Cómo decidió el agente?» |
 | `f24e21f` | 07/12/2026 | README: versión base, historial de autoría, instalación, configuración y ejecución |
-| *(siguiente)* | — | Informe técnico, diagramas y evidencias de las pruebas |
+| `41a3c07` | 08/12/2026 | Informe técnico, presentación, diagramas y evidencias de las pruebas |
 
 Para verlo en el repositorio:
 
